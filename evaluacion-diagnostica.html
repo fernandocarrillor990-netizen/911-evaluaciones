@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación Diagnóstica | Identificación Correcta del Paciente | Hospitales Saint Luke's</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.5/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --azul: #2E75B6;
+      --azul-oscuro: #1F4E78;
+      --acento: #5CB8E4;
+      --blanco: #F0F4F8;
+      --negro: #0A1F33;
+      --gris: #16324A;
+      --verde: #4CAF80;
+      --rojo: #E57373;
+      --amarillo: #F5A623;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(160deg, #0A1F33 0%, #123049 50%, #0A1F33 100%);
+      color: var(--acento);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(160deg, #0A1F33 0%, #123049 50%, #0A1F33 100%);
+      border-bottom: 3px solid var(--azul);
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 3px; color: var(--blanco); }
+    header p { font-size: 0.7rem; color: var(--acento); text-transform: uppercase; }
+    .intro-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: 6px;
+      text-align: center;
+      margin: 30px 0 10px;
+      color: var(--blanco);
+      animation: fadeIn 1s ease-in-out;
+    }
+    .intro-sub { color: var(--acento); font-size: 0.75rem; text-align: center; margin-bottom: 40px; animation: fadeIn 1.5s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .niveles-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 400px);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      justify-content: center;
+    }
+    .nivel-card {
+      border: 1px solid rgba(46, 117, 182, 0.3);
+      padding: 30px 24px;
+      cursor: pointer;
+      background: rgba(10, 31, 51, 0.8);
+      border-radius: 4px;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    .nivel-card:hover { transform: translateY(-4px); border-color: var(--acento); box-shadow: 0 4px 12px rgba(92, 184, 228, 0.2); }
+    .nivel-tag { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 3px; display: block; margin-bottom: 10px; color: var(--blanco); }
+    .btn-iniciar {
+      padding: 10px 25px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      background: transparent;
+      border: 1px solid #557;
+      color: var(--blanco);
+      cursor: pointer;
+      margin-top: 15px;
+      transition: all 0.3s;
+      border-radius: 4px;
+    }
+    .btn-iniciar:hover { background: var(--acento); border-color: var(--acento); color: #0A1F33; transform: scale(1.05); }
+    .registro-form {
+      background: rgba(10, 31, 51, 0.95);
+      border: 1px solid rgba(46, 117, 182, 0.3);
+      padding: 40px;
+      max-width: 500px;
+      margin: 40px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .registro-form h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--acento); margin-bottom: 20px; text-align: center; }
+    .campo-form { margin-bottom: 20px; }
+    .campo-form label { display: block; font-size: 0.7rem; color: #7FAFD4; margin-bottom: 5px; font-family: 'DM Mono', monospace; text-transform: uppercase; }
+    .campo-form input, .campo-form select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(46, 117, 182, 0.1);
+      border: 1px solid rgba(46, 117, 182, 0.3);
+      color: var(--blanco);
+      font-size: 1rem;
+      border-radius: 4px;
+      transition: border-color 0.3s;
+    }
+    .campo-form input:focus, .campo-form select:focus { outline: none; border-color: var(--acento); }
+    .btn-registrar {
+      width: 100%;
+      padding: 14px;
+      background: var(--acento);
+      color: #0A1F33;
+      border: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin-top: 10px;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+    .btn-registrar:hover { background: #7FCBEE; transform: scale(1.02); }
+    .examen-layout { display: grid; grid-template-columns: 1fr 280px; min-height: calc(100vh - 85px); }
+    .examen-main { padding: 30px; }
+    .progreso-bar { width: 100%; height: 3px; background: rgba(46, 117, 182, 0.2); margin-bottom: 30px; border-radius: 3px; overflow: hidden; }
+    .progreso-fill { height: 100%; background: var(--acento); transition: width 0.5s ease; }
+    .pregunta-texto { font-size: 1.2rem; line-height: 1.6; margin-bottom: 30px; color: var(--blanco); animation: fadeIn 0.5s ease-in-out; }
+    .opciones { display: flex; flex-direction: column; gap: 12px; }
+    .opcion { padding: 14px 18px; border: 1px solid rgba(46, 117, 182, 0.2); cursor: pointer; background: rgba(10, 31, 51, 0.6); border-radius: 4px; transition: all 0.3s; }
+    .opcion:hover { border-color: var(--acento); background: rgba(46, 117, 182, 0.1); }
+    .opcion.correcta { border-color: var(--verde); background: rgba(76, 175, 128, 0.15); animation: correctPulse 0.5s ease; }
+    .opcion.incorrecta { border-color: var(--rojo); background: rgba(229, 115, 115, 0.1); animation: incorrectShake 0.5s ease; }
+    @keyframes correctPulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    @keyframes incorrectShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .explicacion { margin-top: 20px; padding: 15px; background: rgba(10, 31, 51, 0.8); border-left: 3px solid var(--acento); display: none; border-radius: 0 4px 4px 0; animation: fadeIn 0.5s ease-in-out; }
+    .explicacion.show { display: block; }
+    .btn-siguiente { margin-top: 25px; padding: 12px 35px; background: var(--acento); color: #0A1F33; border: none; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
+    .btn-siguiente:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
+    .btn-siguiente:not(:disabled):hover { background: #7FCBEE; transform: scale(1.05); }
+    .examen-sidebar { background: rgba(10, 31, 51, 0.9); padding: 30px 20px; border-left: 1px solid rgba(46, 117, 182, 0.2); }
+    .timer-box { background: rgba(46, 117, 182, 0.1); padding: 15px; text-align: center; margin-bottom: 20px; border-radius: 4px; }
+    .timer-display { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--blanco); }
+    .timer-display.warning { color: var(--amarillo); animation: pulse 1s infinite; }
+    .timer-display.danger { color: var(--rojo); animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1a2f42; font-size: 0.9rem; }
+    .stat-val { font-family: 'DM Mono', monospace; }
+    .stat-val.verde { color: var(--verde); }
+    .stat-val.rojo { color: var(--rojo); }
+    .mapa-preguntas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 20px; }
+    .mapa-q { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(46, 117, 182, 0.3); cursor: pointer; font-size: 0.7rem; border-radius: 4px; transition: all 0.3s; }
+    .mapa-q:hover { background: rgba(46, 117, 182, 0.2); }
+    .mapa-q.actual { border-color: var(--acento); color: var(--acento); background: rgba(92, 184, 228, 0.2); }
+    .mapa-q.ok { background: rgba(76, 175, 128, 0.2); border-color: var(--verde); color: var(--verde); }
+    .mapa-q.mal { background: rgba(229, 115, 115, 0.2); border-color: var(--rojo); color: var(--rojo); }
+    .mapa-q.no-respondida { background: rgba(92, 184, 228, 0.1); border-color: var(--acento); color: var(--acento); }
+    #pantalla-resultado { padding: 60px 20px; max-width: 600px; margin: 0 auto; text-align: center; animation: fadeIn 1s ease-in-out; }
+    .resultado-mensaje { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--acento); margin-bottom: 20px; }
+    .mensaje-confirmacion { background: rgba(46, 117, 182, 0.1); padding: 30px; border: 1px solid rgba(46, 117, 182, 0.3); margin: 30px 0; border-radius: 8px; }
+    .btn-volver { padding: 12px 30px; background: var(--azul); color: white; border: none; font-family: 'Bebas Neue', sans-serif; cursor: pointer; border-radius: 4px; transition: all 0.3s; margin: 5px; }
+    .btn-volver:hover { background: var(--azul-oscuro); transform: scale(1.05); }
+    .btn-descargar-pdf { padding: 12px 30px; background: var(--acento); color: #0A1F33; border: none; font-family: 'Bebas Neue', sans-serif; cursor: pointer; border-radius: 4px; transition: all 0.3s; margin: 5px; }
+    .btn-descargar-pdf:hover { background: #7FCBEE; transform: scale(1.05); }
+    .modal-carga { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 2000; justify-content: center; align-items: center; flex-direction: column; }
+    .modal-carga.show { display: flex; }
+    .spinner { width: 50px; height: 50px; border: 3px solid rgba(92, 184, 228, 0.3); border-top-color: var(--acento); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-error { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 2000; justify-content: center; align-items: center; flex-direction: column; color: var(--blanco); text-align: center; padding: 20px; }
+    .modal-error.show { display: flex; }
+    .modal-error h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--rojo); margin-bottom: 20px; }
+    .modal-error p { margin-bottom: 20px; max-width: 500px; }
+    .modal-error button { padding: 10px 20px; background: var(--acento); color: #0A1F33; border: none; font-family: 'Bebas Neue', sans-serif; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
+    .modal-error button:hover { background: #7FCBEE; transform: scale(1.05); }
+    .modal-resumen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 2000; justify-content: center; align-items: center; flex-direction: column; padding: 20px; overflow-y: auto; }
+    .modal-resumen.show { display: flex; }
+    .modal-resumen-content { background: rgba(10, 31, 51, 0.95); padding: 30px; border-radius: 8px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; border: 1px solid rgba(46, 117, 182, 0.3); }
+    .modal-resumen h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--acento); margin-bottom: 20px; text-align: center; }
+    .modal-resumen .resumen-item { margin-bottom: 15px; padding: 10px; background: rgba(46, 117, 182, 0.1); border-radius: 4px; }
+    .modal-resumen .resumen-item strong { color: var(--blanco); }
+    .modal-resumen .resumen-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+    .modal-resumen button { padding: 10px 20px; border: none; font-family: 'Bebas Neue', sans-serif; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
+    .modal-resumen .btn-confirmar { background: var(--verde); color: white; }
+    .modal-resumen .btn-confirmar:hover { background: #388E3C; transform: scale(1.05); }
+    .modal-resumen .btn-cancelar { background: #777; color: white; }
+    .modal-resumen .btn-cancelar:hover { background: #555; transform: scale(1.05); }
+    @media (max-width: 768px) {
+      .examen-layout { grid-template-columns: 1fr; }
+      .examen-sidebar { display: none; }
+      header h1 { font-size: 1.1rem; }
+      header p { font-size: 0.55rem; }
+      .niveles-grid { grid-template-columns: 1fr; }
+      .mapa-preguntas { grid-template-columns: repeat(3, 1fr); }
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Evaluación Diagnóstica · Identificación Correcta del Paciente</h1>
+    <p>AESP.1 · Meta Internacional de Seguridad del Paciente 1 · Capital Humano — Grupo Saint Luke's Hospitals</p>
+  </header>
+
+  <div id="pantalla-inicio">
+    <h2 class="intro-title">EVALUACIÓN DIAGNÓSTICA</h2>
+    <p class="intro-sub">Identificación Correcta del Paciente · Aplica a todo el personal clínico y no clínico</p>
+    <div class="niveles-grid">
+      <div class="nivel-card" onclick="mostrarRegistro()">
+        <span class="nivel-tag">EXAMEN COMPLETO</span>
+        <p>15 preguntas · 20 minutos</p>
+        <button class="btn-iniciar">INICIAR →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pantalla-registro" style="display:none;">
+    <div class="registro-form">
+      <h3>REGISTRO DE CANDIDATO</h3>
+      <div class="campo-form">
+        <label>NOMBRE COMPLETO DEL COLABORADOR *</label>
+        <input type="text" id="nombre-candidato" placeholder="Ej: Juan Pérez García">
+      </div>
+      <div class="campo-form">
+        <label>CORREO ELECTRÓNICO *</label>
+        <input type="email" id="email-candidato" placeholder="juan.perez@ejemplo.com">
+      </div>
+      <div class="campo-form">
+        <label>CIUDAD DE TRABAJO *</label>
+        <select id="ciudad-candidato">
+          <option value="">Selecciona tu ciudad</option>
+          <option>San José del Cabo</option>
+          <option>Cabo San Lucas</option>
+          <option>Sayulita</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="campo-form">
+        <label>DEPARTAMENTO *</label>
+        <select id="departamento-candidato">
+          <option value="">Selecciona tu departamento</option>
+          <option>Médicos</option><option>Enfermeria</option><option>Laboratorio</option>
+          <option>Paramédicos</option><option>Radiología</option><option>Medicación Segura</option>
+          <option>Intendencia</option><option>Admisión</option><option>Archivo Clínico</option>
+          <option>Almacén</option><option>Farmacia</option><option>Sistemas</option>
+          <option>Contabilidad</option><option>Diseño Grafico</option><option>Área Comercial</option>
+          <option>Cuentas por cobrar</option><option>Capital Humano</option><option>Biomedico</option>
+          <option>Mantenimiento</option><option>Calidad</option><option>Direcciones</option>
+          <option>Prehospital</option><option>Seguridad e higiene</option><option>Nutricion</option>
+          <option>Fisioterapia</option><option>Epidemiologia</option>
+        </select>
+      </div>
+      <button class="btn-registrar" onclick="validarYIniciarExamen()">COMENZAR EVALUACIÓN →</button>
+    </div>
+  </div>
+
+  <div id="pantalla-examen" style="display:none;">
+    <div class="examen-layout">
+      <div class="examen-main">
+        <div class="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
+        <p class="pregunta-texto" id="pregunta-texto"></p>
+        <div class="opciones" id="opciones-container"></div>
+        <div class="explicacion" id="explicacion-box"><p id="explicacion-texto"></p></div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-siguiente" id="btn-siguiente" onclick="siguientePregunta()" disabled>SIGUIENTE →</button>
+        </div>
+      </div>
+      <div class="examen-sidebar">
+        <div class="timer-box"><div class="timer-display" id="timer-display">20:00</div></div>
+        <div class="stat-row"><span>✅ Correctas</span><span class="stat-val verde" id="stat-correctas">0</span></div>
+        <div class="stat-row"><span>❌ Incorrectas</span><span class="stat-val rojo" id="stat-incorrectas">0</span></div>
+        <div class="stat-row"><span>⏳ Sin responder</span><span class="stat-val" id="stat-sin-responder">0</span></div>
+        <div class="mapa-preguntas" id="mapa-preguntas"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pantalla-resultado" style="display:none;">
+    <div class="resultado-mensaje">✨ EVALUACIÓN COMPLETADA ✨</div>
+    <div class="mensaje-confirmacion">
+      <div style="font-size: 48px;">📧</div>
+      <p><strong>¡Gracias por completar tu evaluación!</strong></p>
+      <p>Tu resultado ha sido registrado y será enviado al Departamento de Capital Humano.</p>
+      <p style="font-size: 12px; color: #888; margin-top: 20px;">Folio: <span id="folio-seguimiento"></span></p>
+      <p id="aviso-constancia" style="font-size: 13px; color: #4CAF80; margin-top: 15px; display: none;">🏅 Tu calificación fue superior a 8.0 — el PDF incluye tu constancia de participación.</p>
+    </div>
+    <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+      <button class="btn-volver" onclick="volverInicio()">VOLVER AL INICIO</button>
+      <button class="btn-descargar-pdf" onclick="descargarPDF()">GENERAR PDF</button>
+    </div>
+  </div>
+
+  <div id="modal-carga" class="modal-carga">
+    <div class="spinner"></div>
+    <p style="margin-top: 20px; color: var(--acento);">Procesando evaluación...</p>
+    <p style="font-size: 12px; color: #888;">Guardando reporte y enviando notificación</p>
+  </div>
+
+  <div id="modal-error" class="modal-error">
+    <h2>⚠️ Error al procesar</h2>
+    <p id="modal-error-mensaje">Ocurrió un error. Puedes descargar el PDF manualmente.</p>
+    <button onclick="cerrarModalError()">CERRAR</button>
+  </div>
+
+  <div id="modal-resumen" class="modal-resumen">
+    <div class="modal-resumen-content">
+      <h2>Resumen de tu Evaluación</h2>
+      <div id="resumen-contenido"></div>
+      <div class="resumen-actions">
+        <button class="btn-confirmar" onclick="confirmarFinalizar()">CONFIRMAR Y ENVIAR</button>
+        <button class="btn-cancelar" onclick="cerrarResumen()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CONFIGURACIÓN
+    // ============================================
+    const EMAILJS_CONFIG = {
+      PUBLIC_KEY: "-RykdEdWN_tOg3Vo3",
+      SERVICE_ID: "service_etb4i5d",
+      TEMPLATE_ID: "template_uoqlkj8",
+      TO_EMAIL: "centrodecapacitacionslh@gmail.com"
+    };
+
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AQUI_VA_TU_URL/exec";
+    const TIEMPO_TOTAL = 20 * 60; // 20 minutos
+    const NOMBRE_EVALUACION = "Evaluación Diagnóstica: Identificación Correcta del Paciente";
+
+    // ============================================
+    // PREGUNTAS (15 preguntas con opciones y respuesta correcta)
+    // ============================================
+    const PREGUNTAS_RAW = [
+      { texto: "¿Cuál es el objetivo principal de la Meta de Identificación Correcta del Paciente?", opciones: ["Facilitar el cobro de servicios", "Implementar un proceso confiable para identificar al paciente y que coincida con el servicio, procedimiento o tratamiento", "Solo identificar a los pacientes quirúrgicos", "Ahorrar tiempo en la atención"], respuesta: 1, categoria: "General", explicacion: "El objetivo es contar con un proceso confiable que asegure que el paciente correcto recibe el servicio, procedimiento o tratamiento correcto." },
+      { texto: "¿Cuáles son los dos identificadores principales que se deben usar siempre?", opciones: ["Nombre y número de teléfono", "Nombre completo y fecha de nacimiento", "Solo el número de expediente", "Nombre y dirección"], respuesta: 1, categoria: "General", explicacion: "Los dos identificadores estándar son nombre completo y fecha de nacimiento; nunca el número de habitación." },
+      { texto: "La fecha de nacimiento debe registrarse siempre con:", opciones: ["Palabras (veinte de junio de mil novecientos noventa y seis)", "Dos dígitos para día, dos para mes y cuatro para año (DD/MM/AAAA)", "Solo el año", "Cualquier formato es válido"], respuesta: 1, categoria: "General", explicacion: "El formato estandarizado DD/MM/AAAA evita ambigüedades y errores de identificación." },
+      { texto: "En pacientes transgénero se debe identificar según:", opciones: ["El género con el que se identifiquen verbalmente", "El sexo que aparece en su identificación oficial o según su morfología", "No se les coloca brazalete", "Solo por el nombre"], respuesta: 1, categoria: "General", explicacion: "Se identifica según el sexo de su identificación oficial o morfología, conforme al protocolo institucional." },
+      { texto: "¿De qué color es el brazalete cuando el paciente tiene alergias?", opciones: ["Blanco", "Azul", "Rojo", "Amarillo"], respuesta: 2, categoria: "General", explicacion: "El brazalete rojo alerta sobre alergias conocidas del paciente." },
+      { texto: "Verdadero o Falso: Los momentos críticos de identificación incluyen administración de medicamentos, traslado a estudios, cirugías y colocación de catéteres o sondas.", opciones: ["Verdadero", "Falso"], respuesta: 0, categoria: "General", explicacion: "Estos son momentos críticos donde debe verificarse siempre la identidad del paciente." },
+      { texto: "En recién nacidos, ¿cómo se identifica en el brazalete?", opciones: ["Solo con el nombre del bebé", "Con los apellidos de la madre + \"Recién Nacido\", sexo, fecha y hora de nacimiento", "Solo con número de expediente", "Con el nombre que elijan los padres"], respuesta: 1, categoria: "General", explicacion: "Se usa apellidos de la madre + 'Recién Nacido', sexo, fecha y hora de nacimiento, ya que aún no tiene nombre propio registrado." },
+      { texto: "¿Dónde se colocan los brazaletes en los recién nacidos?", opciones: ["Solo en la muñeca izquierda", "En la mano derecha y el pie izquierdo", "Solo en el tobillo", "En ambas muñecas"], respuesta: 1, categoria: "General", explicacion: "Se colocan en mano derecha y pie izquierdo para doble verificación." },
+      { texto: "Para un paciente desconocido inconsciente, ¿qué se utiliza como identificador principal de fecha?", opciones: ["Fecha de nacimiento estimada", "Fecha y hora de ingreso", "Solo el número de ambulancia", "No se coloca brazalete"], respuesta: 1, categoria: "General", explicacion: "Al no contar con fecha de nacimiento real, se usa la fecha y hora de ingreso como identificador temporal." },
+      { texto: "Verdadero o Falso: En pacientes desconocidos se debe escribir \"Alergias: Negadas\" aunque no se sepa.", opciones: ["Verdadero", "Falso"], respuesta: 1, categoria: "General", explicacion: "Nunca debe asumirse; en pacientes desconocidos se registra como 'Alergias: Desconocidas', no 'Negadas'." },
+      { texto: "¿Qué información mínima debe llevar un brazalete o ficha de identificación? (Selecciona la más completa)", opciones: ["Nombre completo, fecha de nacimiento, edad, sexo/género, número de expediente y alergias", "Solo nombre y edad", "Solo número de expediente", "Nombre y diagnóstico"], respuesta: 0, categoria: "General", explicacion: "El brazalete debe incluir todos estos datos para una identificación completa y segura." },
+      { texto: "En el manejo de cadáveres, además del nombre y fecha de nacimiento, se debe incluir:", opciones: ["Solo el número de expediente", "Diagnóstico de ingreso, diagnóstico de defunción, fecha y hora de defunción, médico tratante", "Solo la causa de muerte", "Nada, solo la bolsa"], respuesta: 1, categoria: "General", explicacion: "Estos datos adicionales son obligatorios en el manejo correcto de cadáveres." },
+      { texto: "Verdadero o Falso: Siempre se debe corroborar nombre completo y fecha de nacimiento antes de administrar medicamentos, dietas o realizar procedimientos invasivos.", opciones: ["Verdadero", "Falso"], respuesta: 0, categoria: "General", explicacion: "La verificación de ambos identificadores es obligatoria antes de cualquier intervención." },
+      { texto: "En embarazos múltiples, los bebés se identifican como:", opciones: ["Bebé A, Bebé B, etc.", "Recién Nacido 1, Recién Nacido 2… (consecutivo) con los apellidos de la madre", "Con nombres elegidos por los padres desde el ingreso", "Solo con número de expediente"], respuesta: 1, categoria: "General", explicacion: "Se numeran consecutivamente (Recién Nacido 1, 2...) junto con los apellidos de la madre." },
+      { texto: "El alcance de esta meta incluye:", opciones: ["Solo al personal de enfermería", "A todo el personal clínico y no clínico que se relacione con la atención del paciente", "Solo al personal médico", "Solo al área de quirófano"], respuesta: 1, categoria: "General", explicacion: "La meta aplica a todo el personal, clínico y no clínico, que tenga contacto con la atención del paciente." }
+    ];
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function crearPregunta(p) {
+      const opcionesOriginales = [...p.opciones];
+      const indiceCorrectoOriginal = p.respuesta;
+      const opcionesMezcladas = shuffle([...opcionesOriginales]);
+      const nuevoIndiceCorrecto = opcionesMezcladas.findIndex(op => op === opcionesOriginales[indiceCorrectoOriginal]);
+      return {
+        texto: p.texto,
+        opciones: opcionesMezcladas,
+        correcta: nuevoIndiceCorrecto,
+        categoria: p.categoria,
+        explicacion: p.explicacion,
+      };
+    }
+
+    const PREGUNTAS = PREGUNTAS_RAW.map(p => crearPregunta(p));
+
+    // ============================================
+    // VARIABLES GLOBALES
+    // ============================================
+    let candidatoActual = null;
+    let preguntas = [];
+    let indice = 0;
+    let correctas = 0;
+    let incorrectas = 0;
+    let respondidas = [];
+    let categoriaStats = {};
+    let temporizadorInterval = null;
+    let tiempoRestante = TIEMPO_TOTAL;
+    let resultadoFinal = null;
+    let pdfBlob = null;
+
+    emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+
+    function generarUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function mostrarRegistro() {
+      document.getElementById('pantalla-inicio').style.display = 'none';
+      document.getElementById('pantalla-registro').style.display = 'block';
+    }
+
+    function validarYIniciarExamen() {
+      const nombre = document.getElementById('nombre-candidato').value.trim();
+      const email = document.getElementById('email-candidato').value.trim();
+      const ciudad = document.getElementById('ciudad-candidato').value;
+      const departamento = document.getElementById('departamento-candidato').value;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!nombre) { alert('Ingresa el nombre completo del colaborador'); return; }
+      if (!emailRegex.test(email)) { alert('Correo electrónico válido requerido'); return; }
+      if (!ciudad) { alert('Selecciona la ciudad de trabajo'); return; }
+      if (!departamento) { alert('Selecciona el departamento'); return; }
+      candidatoActual = { nombre, email, ciudad, departamento };
+      iniciarExamen();
+    }
+
+    function iniciarExamen() {
+      if (temporizadorInterval) clearInterval(temporizadorInterval);
+      preguntas = shuffle([...PREGUNTAS]);
+      indice = 0;
+      correctas = 0;
+      incorrectas = 0;
+      respondidas = new Array(preguntas.length).fill(null);
+      categoriaStats = {};
+      tiempoRestante = TIEMPO_TOTAL;
+      document.getElementById('pantalla-registro').style.display = 'none';
+      document.getElementById('pantalla-examen').style.display = 'block';
+      construirMapa();
+      renderPregunta();
+      iniciarTemporizador();
+      document.getElementById('timer-display').classList.remove('warning', 'danger');
+    }
+
+    function construirMapa() {
+      const cont = document.getElementById('mapa-preguntas');
+      cont.innerHTML = '';
+      preguntas.forEach((_, i) => {
+        const div = document.createElement('div');
+        div.className = 'mapa-q';
+        div.textContent = i + 1;
+        div.onclick = () => { if (i !== indice) { indice = i; renderPregunta(); } };
+        cont.appendChild(div);
+      });
+      actualizarMapa();
+    }
+
+    function actualizarMapa() {
+      const sinResponder = respondidas.filter(r => r === null).length;
+      document.getElementById('stat-sin-responder').textContent = sinResponder;
+      document.querySelectorAll('.mapa-q').forEach((el, i) => {
+        el.classList.remove('actual', 'ok', 'mal', 'no-respondida');
+        if (i === indice) el.classList.add('actual');
+        else if (respondidas[i] && respondidas[i].esCorrecta === true) el.classList.add('ok');
+        else if (respondidas[i] && respondidas[i].esCorrecta === false) el.classList.add('mal');
+        else if (respondidas[i] === null) el.classList.add('no-respondida');
+      });
+    }
+
+    function renderPregunta() {
+      const p = preguntas[indice];
+      const total = preguntas.length;
+      document.getElementById('progreso-fill').style.width = `${((correctas + incorrectas) / total) * 100}%`;
+      document.getElementById('pregunta-texto').textContent = p.texto;
+      document.getElementById('stat-correctas').textContent = correctas;
+      document.getElementById('stat-incorrectas').textContent = incorrectas;
+      const container = document.getElementById('opciones-container');
+      container.innerHTML = '';
+      const letras = ['A', 'B', 'C', 'D'];
+      p.opciones.forEach((op, i) => {
+        const div = document.createElement('div');
+        div.className = 'opcion';
+        div.innerHTML = `<strong>${letras[i]}</strong>. ${op}`;
+        div.onclick = () => seleccionar(i);
+        container.appendChild(div);
+      });
+      if (respondidas[indice] !== null) {
+        mostrarRespuestaGuardada();
+      } else {
+        document.getElementById('explicacion-box').classList.remove('show');
+        document.getElementById('btn-siguiente').disabled = true;
+      }
+      actualizarMapa();
+    }
+
+    function mostrarRespuestaGuardada() {
+      const p = preguntas[indice];
+      const respuesta = respondidas[indice];
+      const opciones = document.querySelectorAll('.opcion');
+      opciones.forEach((el, i) => {
+        el.onclick = null;
+        if (i === p.correcta) el.classList.add('correcta');
+        else if (respuesta && respuesta.indiceSeleccionado === i && respuesta.esCorrecta === false) el.classList.add('incorrecta');
+      });
+      document.getElementById('explicacion-texto').textContent = p.explicacion;
+      document.getElementById('explicacion-box').classList.add('show');
+      document.getElementById('btn-siguiente').disabled = false;
+    }
+
+    function seleccionar(idx) {
+      if (respondidas[indice] !== null) return;
+      const p = preguntas[indice];
+      const esCorrecta = idx === p.correcta;
+      respondidas[indice] = { esCorrecta, indiceSeleccionado: idx, indiceCorrecto: p.correcta };
+      if (esCorrecta) correctas++;
+      else incorrectas++;
+      if (!categoriaStats[p.categoria]) categoriaStats[p.categoria] = { correctas: 0, total: 0 };
+      categoriaStats[p.categoria].total++;
+      if (esCorrecta) categoriaStats[p.categoria].correctas++;
+      const opciones = document.querySelectorAll('.opcion');
+      opciones.forEach((el, i) => {
+        el.onclick = null;
+        if (i === p.correcta) el.classList.add('correcta');
+        else if (i === idx && !esCorrecta) el.classList.add('incorrecta');
+      });
+      document.getElementById('explicacion-texto').textContent = p.explicacion;
+      document.getElementById('explicacion-box').classList.add('show');
+      document.getElementById('btn-siguiente').disabled = false;
+      actualizarMapa();
+      guardarEstado();
+    }
+
+    function siguientePregunta() {
+      if (respondidas[indice] === null) { alert("Debes seleccionar una respuesta antes de continuar."); return; }
+      if (indice + 1 >= preguntas.length) mostrarResumen();
+      else { indice++; renderPregunta(); }
+    }
+
+    // Escala de resultado según hoja de respuestas del capacitador
+    function obtenerNivelResultado(numCorrectas) {
+      if (numCorrectas >= 14) return { texto: "EXCELENTE", color: "#4CAF80" };
+      if (numCorrectas >= 11) return { texto: "MUY BIEN", color: "#5CB8E4" };
+      if (numCorrectas >= 8) return { texto: "REGULAR — SE RECOMIENDA REFORZAR", color: "#F5A623" };
+      return { texto: "REQUIERE REFORZAMIENTO", color: "#E57373" };
+    }
+
+    function mostrarResumen() {
+      const total = preguntas.length;
+      const porcentaje = (correctas / total) * 100;
+      const nivel = obtenerNivelResultado(correctas);
+      const tiempo = obtenerTiempoFormateado();
+      const resumenContent = document.getElementById('resumen-contenido');
+      resumenContent.innerHTML = `
+        <div class="resumen-item"><strong>Nombre:</strong> ${candidatoActual.nombre}</div>
+        <div class="resumen-item"><strong>Evaluación:</strong> ${NOMBRE_EVALUACION}</div>
+        <div class="resumen-item"><strong>Calificación:</strong> ${correctas}/${total} (${porcentaje.toFixed(1)}%)</div>
+        <div class="resumen-item"><strong>Resultado:</strong> <span style="color: ${nivel.color};">${nivel.texto}</span></div>
+        <div class="resumen-item"><strong>Tiempo empleado:</strong> ${tiempo}</div>
+        <div class="resumen-item"><strong>Preguntas sin responder:</strong> ${respondidas.filter(r => r === null).length}</div>
+      `;
+      document.getElementById('modal-resumen').classList.add('show');
+    }
+
+    function cerrarResumen() { document.getElementById('modal-resumen').classList.remove('show'); }
+    function confirmarFinalizar() { document.getElementById('modal-resumen').classList.remove('show'); procesarResultado(); }
+    function cerrarModalError() { document.getElementById('modal-error').classList.remove('show'); }
+
+    function iniciarTemporizador() {
+      if (temporizadorInterval) clearInterval(temporizadorInterval);
+      const display = document.getElementById('timer-display');
+      temporizadorInterval = setInterval(() => {
+        if (tiempoRestante <= 0) {
+          clearInterval(temporizadorInterval);
+          mostrarResumen();
+          return;
+        }
+        tiempoRestante--;
+        const mins = Math.floor(tiempoRestante / 60);
+        const segs = tiempoRestante % 60;
+        display.textContent = `${String(mins).padStart(2, '0')}:${String(segs).padStart(2, '0')}`;
+        if (tiempoRestante < TIEMPO_TOTAL * 0.1) {
+          display.classList.add('danger');
+          display.classList.remove('warning');
+        } else if (tiempoRestante < TIEMPO_TOTAL * 0.25) {
+          display.classList.add('warning');
+          display.classList.remove('danger');
+        }
+      }, 1000);
+    }
+
+    function obtenerTiempoFormateado() {
+      const seg = TIEMPO_TOTAL - tiempoRestante;
+      const mins = Math.floor(seg / 60);
+      const segs = seg % 60;
+      return `${String(mins).padStart(2, '0')}:${String(segs).padStart(2, '0')}`;
+    }
+
+    function guardarEstado() {
+      const estado = { candidato: candidatoActual, preguntas, indice, correctas, incorrectas, respondidas, tiempoRestante };
+      sessionStorage.setItem('examenEnProgreso', JSON.stringify(estado));
+    }
+
+    function cargarEstado() {
+      const estadoGuardado = sessionStorage.getItem('examenEnProgreso');
+      if (estadoGuardado) {
+        const estado = JSON.parse(estadoGuardado);
+        candidatoActual = estado.candidato;
+        preguntas = estado.preguntas;
+        indice = estado.indice;
+        correctas = estado.correctas;
+        incorrectas = estado.incorrectas;
+        respondidas = estado.respondidas;
+        tiempoRestante = estado.tiempoRestante;
+        document.getElementById('pantalla-inicio').style.display = 'none';
+        document.getElementById('pantalla-examen').style.display = 'block';
+        construirMapa();
+        renderPregunta();
+        iniciarTemporizador();
+      }
+    }
+
+    async function enviarAGoogleDrive(pdfBase64, filename) {
+      try {
+        const response = await fetch(GOOGLE_APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pdfBase64, filename, folio: resultadoFinal.folio }) });
+        const result = await response.json();
+        return result.success && result.fileUrl ? result.fileUrl : null;
+      } catch { return null; }
+    }
+
+    function blobToBase64(blob) { 
+      return new Promise((resolve, reject) => { 
+        const reader = new FileReader(); 
+        reader.onloadend = () => resolve(reader.result.split(',')[1]); 
+        reader.onerror = reject; 
+        reader.readAsDataURL(blob); 
+      }); 
+    }
+
+    function generarConstanciaHTML() {
+      const calificacion10 = (resultadoFinal.porcentaje / 10).toFixed(1);
+      return `
+        <div style="page-break-after: always; padding: 30px; height: 9.5in; box-sizing: border-box;">
+          <div style="border: 3px double #1F4E78; height: 100%; padding: 50px 60px; text-align: center; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <p style="font-size: 12px; letter-spacing: 5px; color: #2E75B6; text-transform: uppercase; margin-bottom: 6px;">Grupo Saint Luke's Hospitals</p>
+            <p style="font-size: 11px; color: #888; margin-bottom: 30px;">Capital Humano · Departamento de Capacitación y Enseñanza</p>
+            <h1 style="font-size: 34px; color: #1F4E78; letter-spacing: 3px; margin: 0 0 30px;">CONSTANCIA DE PARTICIPACIÓN</h1>
+            <p style="font-size: 15px; color: #333; margin-bottom: 8px;">Se otorga la presente constancia a:</p>
+            <p style="font-size: 26px; font-weight: bold; color: #1F4E78; margin: 0 0 30px; padding-bottom: 10px; border-bottom: 2px solid #2E75B6; display: inline-block;">${DOMPurify.sanitize(resultadoFinal.candidato.nombre)}</p>
+            <p style="font-size: 15px; color: #333; margin-bottom: 6px;">por haber acreditado satisfactoriamente la evaluación diagnóstica:</p>
+            <p style="font-size: 19px; font-weight: bold; color: #2E75B6; margin: 0 0 25px;">${DOMPurify.sanitize(NOMBRE_EVALUACION)}</p>
+            <p style="font-size: 13px; color: #555; margin-bottom: 4px;">Departamento: ${DOMPurify.sanitize(resultadoFinal.candidato.departamento)} &nbsp;·&nbsp; Ciudad: ${DOMPurify.sanitize(resultadoFinal.candidato.ciudad)}</p>
+            <p style="font-size: 13px; color: #555; margin-bottom: 30px;">Calificación obtenida: <strong>${calificacion10}</strong> / 10.0 &nbsp;(${resultadoFinal.correctas}/${resultadoFinal.total} · ${resultadoFinal.nivel.texto})</p>
+            <p style="font-size: 12px; color: #888; margin-bottom: 25px;">${resultadoFinal.fecha} &nbsp;·&nbsp; Folio: ${resultadoFinal.folio}</p>
+            <div style="display: flex; justify-content: center; width: 100%;">
+              <div id="constancia-qr-container" style="display: flex; flex-direction: column; align-items: center;"></div>
+            </div>
+            <p style="font-size: 10px; color: #999; margin-top: 8px;">Escanea el código QR para verificar los datos del colaborador</p>
+          </div>
+        </div>`;
+    }
+
+    function generarPDFBlob() {
+      return new Promise((resolve, reject) => {
+        // Validar que html2pdf esté cargado
+        if (typeof html2pdf === 'undefined') {
+          reject(new Error('La librería html2pdf no está cargada. Verifica la conexión a Internet o el CDN.'));
+          return;
+        }
+
+        const letrasOpciones = ['A', 'B', 'C', 'D'];
+        let detallesPreguntas;
+
+        try {
+          // Generar detalles de preguntas
+          detallesPreguntas = resultadoFinal.preguntas.map((p, idx) => {
+            const respuesta = resultadoFinal.respondidas[idx];
+            let textoRespuestaUsuario = "No respondida";
+            let estiloRespuesta = "#666";
+            if (respuesta && respuesta.esCorrecta !== undefined) {
+              textoRespuestaUsuario = letrasOpciones[respuesta.indiceSeleccionado];
+              estiloRespuesta = respuesta.esCorrecta ? "#4CAF80" : "#E57373";
+            }
+            const respuestaCorrecta = letrasOpciones[p.correcta];
+            return `
+              <div style="margin-bottom:20px; padding:10px; border-bottom:1px solid #eee;">
+                <p><strong>${idx+1}. ${DOMPurify.sanitize(p.texto)}</strong></p>
+                <p>Respuesta del candidato: <strong style="color:${estiloRespuesta}">${textoRespuestaUsuario}</strong></p>
+                <p>Respuesta correcta: <strong style="color:#4CAF80">${respuestaCorrecta}</strong></p>
+                <p style="font-size:12px; color:#666;">${DOMPurify.sanitize(p.explicacion)}</p>
+              </div>`;
+          }).join('');
+        } catch (error) {
+          reject(new Error(`Error al generar detalles de preguntas: ${error.message}`));
+          return;
+        }
+
+        const calificacion10 = resultadoFinal.porcentaje / 10;
+        const constanciaHTML = calificacion10 > 8.0 ? generarConstanciaHTML() : '';
+        
+        const html = `<!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="UTF-8">
+              <style>
+                body { font-family: Arial; padding: 40px; max-width: 800px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 2px solid #2E75B6; padding-bottom: 20px; margin-bottom: 30px; }
+                .candidate-info { background: #f5f5f5; padding: 20px; margin-bottom: 30px; border-radius: 4px; }
+                .result-summary { text-align: center; margin-bottom: 30px; }
+                .score { font-size: 48px; font-weight: bold; color: ${resultadoFinal.nivel.color}; }
+              </style>
+            </head>
+            <body>
+              ${constanciaHTML}
+              <div class="header">
+                <h1>Evaluación Diagnóstica: Identificación Correcta del Paciente</h1>
+                <p>AESP.1 · Meta Internacional de Seguridad del Paciente 1 · Hospitales Saint Luke's</p>
+              </div>
+              <div class="candidate-info">
+                <h2>DATOS DEL COLABORADOR</h2>
+                <p><strong>Nombre:</strong> ${DOMPurify.sanitize(resultadoFinal.candidato.nombre)}</p>
+                <p><strong>Email:</strong> ${DOMPurify.sanitize(resultadoFinal.candidato.email)}</p>
+                <p><strong>Ciudad:</strong> ${DOMPurify.sanitize(resultadoFinal.candidato.ciudad)}</p>
+                <p><strong>Departamento:</strong> ${DOMPurify.sanitize(resultadoFinal.candidato.departamento)}</p>
+                <p><strong>Fecha:</strong> ${resultadoFinal.fecha}</p>
+                <p><strong>Folio:</strong> ${resultadoFinal.folio}</p>
+              </div>
+              <div class="result-summary">
+                <div class="score">${resultadoFinal.porcentaje.toFixed(1)}%</div>
+                <div>${resultadoFinal.correctas} / ${resultadoFinal.total} aciertos</div>
+                <div style="display:inline-block; padding:8px 20px; background:${resultadoFinal.nivel.color}; color:white; border-radius:20px; margin:15px 0;">
+                  ${resultadoFinal.nivel.texto}
+                </div>
+                <p><strong>Tiempo empleado:</strong> ${resultadoFinal.tiempo}</p>
+              </div>
+              <div>
+                <h2>DETALLE DE RESPUESTAS</h2>
+                ${detallesPreguntas}
+              </div>
+            </body>
+          </html>`;
+
+        const element = document.createElement('div');
+        element.innerHTML = html;
+        document.body.appendChild(element);
+
+        // --- Manejo del QR (opcional) ---
+        const qrContainer = element.querySelector('#constancia-qr-container');
+        let qrPromise = Promise.resolve(); // Por defecto, no hay QR
+
+        if (qrContainer && typeof QRCode !== 'undefined') {
+          qrPromise = new Promise((res, rej) => {
+            try {
+              const datosQR = [
+                'DATOS DEL COLABORADOR',
+                `Nombre: ${DOMPurify.sanitize(resultadoFinal.candidato.nombre)}`,
+                `Email: ${DOMPurify.sanitize(resultadoFinal.candidato.email)}`,
+                `Ciudad: ${DOMPurify.sanitize(resultadoFinal.candidato.ciudad)}`,
+                `Departamento: ${DOMPurify.sanitize(resultadoFinal.candidato.departamento)}`,
+                `Evaluación: ${DOMPurify.sanitize(NOMBRE_EVALUACION)}`,
+                `Calificación: ${(resultadoFinal.porcentaje / 10).toFixed(1)}/10.0 (${resultadoFinal.correctas}/${resultadoFinal.total} · ${resultadoFinal.nivel.texto})`,
+                `Fecha: ${resultadoFinal.fecha}`,
+                `Folio: ${resultadoFinal.folio}`
+              ].join('\n');
+
+              // Crear contenedor temporal para el QR (fuera del viewport)
+              const qrTemp = document.createElement('div');
+              qrTemp.style.position = 'fixed';
+              qrTemp.style.left = '-9999px';
+              document.body.appendChild(qrTemp);
+
+              // Generar QR con timeout (evitar bloqueo infinito)
+              const qrTimeout = setTimeout(() => {
+                document.body.removeChild(qrTemp);
+                rej(new Error('Timeout al generar el código QR (5 segundos).'));
+              }, 5000);
+
+              new QRCode(qrTemp, {
+                text: datosQR,
+                width: 180,
+                height: 180,
+                colorDark: "#1F4E78",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+              });
+
+              // Verificar si el canvas se generó
+              const checkQR = setInterval(() => {
+                const qrCanvas = qrTemp.querySelector('canvas');
+                if (qrCanvas) {
+                  clearTimeout(qrTimeout);
+                  clearInterval(checkQR);
+                  const qrDataUrl = qrCanvas.toDataURL('image/png');
+                  const qrImg = document.createElement('img');
+                  qrImg.src = qrDataUrl;
+                  qrImg.style.width = '90px';
+                  qrImg.style.height = '90px';
+                  qrImg.style.display = 'block';
+                  qrImg.style.margin = '0 auto';
+
+                  // Esperar a que la imagen cargue
+                  qrImg.onload = () => {
+                    qrContainer.appendChild(qrImg);
+                    document.body.removeChild(qrTemp);
+                    res();
+                  };
+                  qrImg.onerror = () => {
+                    document.body.removeChild(qrTemp);
+                    rej(new Error('No se pudo cargar la imagen del QR.'));
+                  };
+                }
+              }, 100);
+
+            } catch (qrError) {
+              console.error('Error al generar QR:', qrError);
+              document.body.removeChild(qrTemp);
+              rej(qrError);
+            }
+          });
+        } else if (qrContainer) {
+          // Si QRCode no está disponible, mostrar mensaje alternativo
+          qrContainer.innerHTML = '<p style="color: #999; font-size: 10px;">Código QR no disponible</p>';
+        }
+
+        // --- Generar PDF con html2pdf ---
+        qrPromise
+          .catch(qrError => {
+            console.warn('Advertencia: No se pudo generar el QR:', qrError.message);
+            // Continuar sin QR (no es crítico)
+          })
+          .then(() => {
+            // Esperar un momento para que el DOM se estabilice
+            setTimeout(() => {
+              try {
+                html2pdf()
+                  .set({
+                    margin: 0.5,
+                    filename: `Reporte_${resultadoFinal.folio}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: true },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+                  })
+                  .from(element)
+                  .outputPdf('blob')
+                  .then(blob => {
+                    document.body.removeChild(element);
+                    resolve(blob);
+                  })
+                  .catch(pdfError => {
+                    document.body.removeChild(element);
+                    console.error('Error en html2pdf:', pdfError);
+                    reject(new Error(`Fallo al generar el PDF: ${pdfError.message || 'Error desconocido'}`));
+                  });
+              } catch (pdfError) {
+                document.body.removeChild(element);
+                reject(new Error(`Error crítico en html2pdf: ${pdfError.message}`));
+              }
+            }, 200); // Esperar 200ms para que el DOM se actualice
+          });
+      });
+    }
+
+    async function procesarResultado() {
+      const total = preguntas.length;
+      const porcentaje = (correctas / total) * 100;
+      const nivel = obtenerNivelResultado(correctas);
+      const tiempo = obtenerTiempoFormateado();
+      const folio = `SL-${generarUUID()}-AESP1`;
+      const categoriasTexto = Object.entries(categoriaStats)
+        .map(([cat, s]) => `${cat}: ${s.correctas}/${s.total} (${((s.correctas/s.total)*100).toFixed(0)}%)`)
+        .join('\n');
+
+      resultadoFinal = {
+        folio,
+        candidato: candidatoActual,
+        nivelNombre: NOMBRE_EVALUACION,
+        correctas,
+        total,
+        porcentaje,
+        nivel,
+        tiempo,
+        fecha: new Date().toLocaleString('es-MX'),
+        categoriaStats,
+        categoriasTexto,
+        preguntas,
+        respondidas
+      };
+
+      document.getElementById('modal-carga').classList.add('show');
+
+      try {
+        // Paso 1: Generar PDF (crítico)
+        pdfBlob = await generarPDFBlob();
+      } catch (error) {
+        console.error('Error al generar el PDF:', error);
+        document.getElementById('modal-carga').classList.remove('show');
+
+        // Mostrar error al usuario con opciones
+        const mensajeError = `
+          ${DOMPurify.sanitize(error.message)}
+          <br><br>
+          <strong>Opciones:</strong>
+          <ul>
+            <li>Verifica tu conexión a Internet.</li>
+            <li>Recarga la página e intenta de nuevo.</li>
+            <li>Si el problema persiste, contacta a Sistemas.</li>
+          </ul>
+        `;
+        document.getElementById('modal-error-mensaje').innerHTML = mensajeError;
+        document.getElementById('modal-error').classList.add('show');
+
+        // Mostrar pantalla de resultados (sin PDF)
+        document.getElementById('pantalla-examen').style.display = 'none';
+        document.getElementById('pantalla-resultado').style.display = 'block';
+        document.getElementById('folio-seguimiento').textContent = folio;
+        document.getElementById('aviso-constancia').style.display =
+          (resultadoFinal.porcentaje / 10) > 8.0 ? 'block' : 'none';
+        return;
+      }
+
+      // Paso 2: Subir a Drive y enviar correo (no crítico)
+      try {
+        const pdfBase64 = await blobToBase64(pdfBlob);
+        const filename = `Evaluacion_${folio}.pdf`;
+        const driveUrl = await enviarAGoogleDrive(pdfBase64, filename);
+
+        // Configurar parámetros para EmailJS
+        const emailParams = {
+          to_email: EMAILJS_CONFIG.TO_EMAIL,
+          title: `${DOMPurify.sanitize(resultadoFinal.candidato.nombre)} · Evaluación Diagnóstica AESP.1`,
+          candidate_name: DOMPurify.sanitize(resultadoFinal.candidato.nombre),
+          candidate_email: DOMPurify.sanitize(resultadoFinal.candidato.email),
+          candidate_state: `${DOMPurify.sanitize(resultadoFinal.candidato.ciudad)} · ${DOMPurify.sanitize(resultadoFinal.candidato.departamento)}`,
+          nivel: "Evaluación Diagnóstica - Identificación Correcta del Paciente (AESP.1)",
+          fecha: resultadoFinal.fecha,
+          folio: resultadoFinal.folio,
+          calificacion: `${resultadoFinal.porcentaje.toFixed(1)}%`,
+          aciertos: `${resultadoFinal.correctas}/${resultadoFinal.total}`,
+          estado_resultado: resultadoFinal.nivel.texto,
+          tiempo: resultadoFinal.tiempo,
+          categorias: resultadoFinal.categoriasTexto,
+          enlace_pdf: driveUrl || "No se pudo generar enlace"
+        };
+
+        // Enviar correo (no bloqueante)
+        if (typeof emailjs !== 'undefined') {
+          await emailjs.send(
+            EMAILJS_CONFIG.SERVICE_ID,
+            EMAILJS_CONFIG.TEMPLATE_ID,
+            emailParams
+          );
+        } else {
+          console.warn('EmailJS no está cargado. No se enviará el correo.');
+        }
+      } catch (notifyError) {
+        console.error('No se pudo enviar la notificación (Drive/EmailJS):', notifyError);
+        // No mostramos error al usuario: el PDF ya está listo para descargar
+      }
+
+      // Limpiar estado y mostrar resultados
+      sessionStorage.removeItem('examenEnProgreso');
+      document.getElementById('modal-carga').classList.remove('show');
+      document.getElementById('pantalla-examen').style.display = 'none';
+      document.getElementById('pantalla-resultado').style.display = 'block';
+      document.getElementById('folio-seguimiento').textContent = folio;
+      document.getElementById('aviso-constancia').style.display =
+        (resultadoFinal.porcentaje / 10) > 8.0 ? 'block' : 'none';
+    }
+
+    function descargarPDF() {
+      if (pdfBlob) {
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reporte_${resultadoFinal.folio}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        alert("El PDF no está disponible.");
+      }
+    }
+
+    function volverInicio() {
+      if (temporizadorInterval) clearInterval(temporizadorInterval);
+      sessionStorage.removeItem('examenEnProgreso');
+      document.getElementById('pantalla-resultado').style.display = 'none';
+      document.getElementById('pantalla-inicio').style.display = 'block';
+      document.getElementById('pantalla-registro').style.display = 'none';
+      document.getElementById('pantalla-examen').style.display = 'none';
+      document.getElementById('modal-error').classList.remove('show');
+    }
+
+    window.onload = function() { cargarEstado(); };
+    window.onbeforeunload = function(e) {
+      if (document.getElementById('pantalla-examen').style.display === 'block') {
+        guardarEstado();
+        e.preventDefault();
+        e.returnValue = '¿Estás seguro? Tu progreso se guardará.';
+        return e.returnValue;
+      }
+    };
+  </script>
+</body>
+</html>
